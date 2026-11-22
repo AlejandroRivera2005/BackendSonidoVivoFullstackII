@@ -59,4 +59,13 @@ async function eliminar(id) {
   return rowCount > 0;
 }
 
-module.exports = { listar, buscarPorId, buscarPorEmail, crear, actualizar, eliminar };
+async function asignarRol(id, rol) {
+  if (!['cliente', 'admin'].includes(rol)) throw new Error('Rol no permitido.');
+  const { rows } = await pool.query(
+    `UPDATE usuarios SET rol = $1 WHERE id = $2 RETURNING ${columnas}`,
+    [rol, id]
+  );
+  return rows[0] ? Usuario.desdeFila(rows[0]) : null;
+}
+
+module.exports = { listar, buscarPorId, buscarPorEmail, crear, actualizar, eliminar, asignarRol };

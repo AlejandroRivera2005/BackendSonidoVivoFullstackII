@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "admin:create": "node scripts/administrador.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
@@ -17,3 +19,4 @@
     "pg": "^8.23.1"
   }
 }
+
