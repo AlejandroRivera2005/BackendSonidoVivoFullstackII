@@ -6,12 +6,14 @@ const usuarioRoutes = require('./routes/usuario.routes');
 const productoRoutes = require('./routes/producto.routes');
 const pedidoRoutes = require('./routes/pedido.routes');
 const manejarErrores = require('./middlewares/manejo-errores.middleware');
+const swaggerRoutes = require('./docs/swagger.routes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
+app.use('/api', swaggerRoutes);
 app.use('/api', saludoRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/usuarios', usuarioRoutes);
