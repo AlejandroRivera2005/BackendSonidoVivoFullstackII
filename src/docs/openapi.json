@@ -3,7 +3,7 @@
   "info": {
     "title": "Sonido Vivo API",
     "version": "1.0.0",
-    "description": "Documentación interactiva de los endpoints reales del backend. Las operaciones de administrador requieren JWT de usuario con rol admin; los pedidos requieren sesión JWT."
+    "description": "Accesos: [PÚBLICO] sin token; [JWT] token Bearer de cliente o administrador; [ADMIN] token Bearer de usuario con rol admin. Use Authorize para proporcionar el JWT. Las rutas públicas no requieren autorización."
   },
   "servers": [
     {
@@ -34,12 +34,14 @@
         "tags": [
           "General"
         ],
-        "summary": "Saludo del servidor",
+        "summary": "[PÚBLICO] Saludo del servidor",
         "responses": {
           "200": {
             "description": "Operación completada"
           }
-        }
+        },
+        "security": [],
+        "description": "Acceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\n"
       }
     },
     "/api/auth/registro": {
@@ -47,7 +49,7 @@
         "tags": [
           "Autenticación"
         ],
-        "summary": "Registrar cuenta de cliente y generar JWT",
+        "summary": "[PÚBLICO] Registrar cuenta de cliente y generar JWT",
         "responses": {
           "201": {
             "description": "Respuesta correcta",
@@ -89,7 +91,9 @@
               }
             }
           }
-        }
+        },
+        "security": [],
+        "description": "Acceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\n"
       }
     },
     "/api/auth/login": {
@@ -97,7 +101,7 @@
         "tags": [
           "Autenticación"
         ],
-        "summary": "Iniciar sesión y obtener JWT",
+        "summary": "[PÚBLICO] Iniciar sesión y obtener JWT",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -129,7 +133,9 @@
               }
             }
           }
-        }
+        },
+        "security": [],
+        "description": "Acceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\n"
       }
     },
     "/api/auth/perfil": {
@@ -137,7 +143,7 @@
         "tags": [
           "Autenticación"
         ],
-        "summary": "Consultar el perfil autenticado",
+        "summary": "[JWT] Consultar el perfil autenticado",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -164,7 +170,8 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> de un usuario autenticado.\n\nRequiere Authorization: Bearer <JWT> de un usuario autenticado.\n\nRequiere Authorization: Bearer <JWT> de un usuario autenticado.\n\n"
       }
     },
     "/api/productos": {
@@ -172,7 +179,7 @@
         "tags": [
           "Productos"
         ],
-        "summary": "Listar catálogo público",
+        "summary": "[PÚBLICO] Listar catálogo público",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -187,13 +194,15 @@
               }
             }
           }
-        }
+        },
+        "security": [],
+        "description": "Acceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\n"
       },
       "post": {
         "tags": [
           "Productos"
         ],
-        "summary": "Crear producto (admin)",
+        "summary": "[ADMIN] Crear producto (admin)",
         "responses": {
           "201": {
             "description": "Respuesta correcta",
@@ -250,7 +259,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       }
     },
     "/api/productos/{id}": {
@@ -258,7 +268,7 @@
         "tags": [
           "Productos"
         ],
-        "summary": "Obtener producto público",
+        "summary": "[PÚBLICO] Obtener producto público",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -285,13 +295,15 @@
           {
             "$ref": "#/components/parameters/id"
           }
-        ]
+        ],
+        "security": [],
+        "description": "Acceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\nAcceso público: no requiere JWT.\n\n"
       },
       "put": {
         "tags": [
           "Productos"
         ],
-        "summary": "Actualizar producto (admin)",
+        "summary": "[ADMIN] Actualizar producto (admin)",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -363,13 +375,14 @@
               }
             }
           }
-        }
+        },
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       },
       "delete": {
         "tags": [
           "Productos"
         ],
-        "summary": "Eliminar producto (admin)",
+        "summary": "[ADMIN] Eliminar producto (admin)",
         "responses": {
           "204": {
             "description": "Operación completada"
@@ -424,7 +437,8 @@
           {
             "$ref": "#/components/parameters/id"
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       }
     },
     "/api/pedidos/mios": {
@@ -432,7 +446,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "Listar pedidos del usuario autenticado",
+        "summary": "[JWT] Listar pedidos del usuario autenticado",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -462,7 +476,8 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> de un usuario autenticado.\n\nRequiere Authorization: Bearer <JWT> de un usuario autenticado.\n\nRequiere Authorization: Bearer <JWT> de un usuario autenticado.\n\n"
       }
     },
     "/api/pedidos": {
@@ -470,7 +485,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "Listar todos los pedidos (admin)",
+        "summary": "[ADMIN] Listar todos los pedidos (admin)",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -510,13 +525,14 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       },
       "post": {
         "tags": [
           "Pedidos"
         ],
-        "summary": "Crear pedido con el usuario del JWT",
+        "summary": "[JWT] Crear pedido con el usuario del JWT",
         "responses": {
           "201": {
             "description": "Respuesta correcta",
@@ -573,7 +589,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Requiere Authorization: Bearer <JWT> de un usuario autenticado.\n\nRequiere Authorization: Bearer <JWT> de un usuario autenticado.\n\nRequiere Authorization: Bearer <JWT> de un usuario autenticado.\n\n"
       }
     },
     "/api/pedidos/{id}": {
@@ -581,7 +598,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "Consultar pedido propio o de cualquier usuario si es admin",
+        "summary": "[JWT] Consultar pedido propio o de cualquier usuario si es admin",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -633,13 +650,14 @@
           {
             "$ref": "#/components/parameters/id"
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> de un usuario autenticado.\n\nRequiere Authorization: Bearer <JWT> de un usuario autenticado.\n\nRequiere Authorization: Bearer <JWT> de un usuario autenticado.\n\n"
       },
       "put": {
         "tags": [
           "Pedidos"
         ],
-        "summary": "Actualizar pedido (admin)",
+        "summary": "[ADMIN] Actualizar pedido (admin)",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -711,13 +729,14 @@
               }
             }
           }
-        }
+        },
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       },
       "delete": {
         "tags": [
           "Pedidos"
         ],
-        "summary": "Eliminar pedido (admin)",
+        "summary": "[ADMIN] Eliminar pedido (admin)",
         "responses": {
           "204": {
             "description": "Operación completada"
@@ -762,7 +781,8 @@
           {
             "$ref": "#/components/parameters/id"
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       }
     },
     "/api/usuarios": {
@@ -770,7 +790,7 @@
         "tags": [
           "Usuarios"
         ],
-        "summary": "Listar usuarios (admin)",
+        "summary": "[ADMIN] Listar usuarios (admin)",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -810,13 +830,14 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       },
       "post": {
         "tags": [
           "Usuarios"
         ],
-        "summary": "Crear usuario (admin)",
+        "summary": "[ADMIN] Crear usuario (admin)",
         "responses": {
           "201": {
             "description": "Respuesta correcta",
@@ -883,7 +904,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       }
     },
     "/api/usuarios/{id}": {
@@ -891,7 +913,7 @@
         "tags": [
           "Usuarios"
         ],
-        "summary": "Consultar usuario (admin)",
+        "summary": "[ADMIN] Consultar usuario (admin)",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -943,13 +965,14 @@
           {
             "$ref": "#/components/parameters/id"
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       },
       "put": {
         "tags": [
           "Usuarios"
         ],
-        "summary": "Actualizar usuario (admin)",
+        "summary": "[ADMIN] Actualizar usuario (admin)",
         "responses": {
           "200": {
             "description": "Respuesta correcta",
@@ -1031,13 +1054,14 @@
               }
             }
           }
-        }
+        },
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
       },
       "delete": {
         "tags": [
           "Usuarios"
         ],
-        "summary": "Eliminar usuario (admin)",
+        "summary": "[ADMIN] Eliminar usuario (admin)",
         "responses": {
           "204": {
             "description": "Operación completada"
@@ -1092,7 +1116,36 @@
           {
             "$ref": "#/components/parameters/id"
           }
-        ]
+        ],
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\nRequiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403.\n\n"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "General"
+        ],
+        "summary": "[PÚBLICO] Estado de salud de la API",
+        "description": "Acceso público: no requiere JWT.\n\nAcceso público. No requiere cabecera Authorization.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "estado": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -1102,7 +1155,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "description": "Pegue únicamente el token obtenido en /api/auth/login o /api/auth/registro."
+        "description": "Introduzca el JWT devuelto por POST /api/auth/login o POST /api/auth/registro. Swagger UI añade la cabecera Authorization: Bearer <token>. El rol admin se verifica en el backend."
       }
     },
     "parameters": {
@@ -1422,5 +1475,6 @@
         }
       }
     }
-  }
+  },
+  "security": []
 }

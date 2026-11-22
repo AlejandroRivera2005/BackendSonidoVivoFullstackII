@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const saludoRoutes = require('./routes/saludo.routes');
+const swaggerRoutes = require('./docs/swagger.routes');
 const authRoutes = require('./routes/auth.routes');
 const usuarioRoutes = require('./routes/usuario.routes');
 const productoRoutes = require('./routes/producto.routes');
@@ -23,6 +24,7 @@ app.use(express.json());
 
 app.get('/api/health', (req, res) => res.status(200).json({ estado: 'ok' }));
 app.use('/api', saludoRoutes);
+app.use('/api', swaggerRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/productos', productoRoutes);

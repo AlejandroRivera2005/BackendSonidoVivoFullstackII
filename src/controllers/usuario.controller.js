@@ -20,15 +20,15 @@ async function obtener(req, res) {
 }
 
 async function crear(req, res) {
-  res.status(201).json(await usuarioService.crearUsuario(req.body));
+  res.status(201).json(await usuarioService.crearUsuario(req.body, { administrador: true }));
 }
 
 async function actualizar(req, res) {
-  res.status(200).json(await usuarioService.actualizarUsuario(leerId(req), req.body));
+  res.status(200).json(await usuarioService.actualizarUsuario(leerId(req), req.body, req.usuario.id));
 }
 
 async function eliminar(req, res) {
-  await usuarioService.eliminarUsuario(leerId(req));
+  await usuarioService.eliminarUsuario(leerId(req), req.usuario.id);
   res.status(204).send();
 }
 
