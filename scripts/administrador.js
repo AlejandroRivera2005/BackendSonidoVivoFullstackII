@@ -6,6 +6,7 @@ const { Writable } = require('node:stream');
 const { pool } = require('../src/config/db');
 const usuarios = require('../src/repositories/usuario.repository');
 const usuarioService = require('../src/services/usuario.service');
+const { hashearPassword } = require('../src/utils/hash');
 const { validarRegistro } = require('../src/utils/validaciones');
 
 function preguntar(pregunta, ocultar = false) {
@@ -50,12 +51,24 @@ async function main() {
     return;
   }
 
-  const creado = await usuarioService.crearUsuario({ nombre, email, password });
-  const administrador = await usuarios.asignarRol(creado.id, 'admin');
-  if (!administrador) throw new Error('No se pudo asignar el rol de administrador.');
-  console.log(`Administrador creado: ${administrador.email} (id ${administrador.id}).`);
+  const cliente = await pool.connect();
+  try {
+    await cliente.query('BEGIN');
+    const { rows } = await cliente.query(
+      `INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES ($1, $2, $3, 'admin') RETURNING id, email`,
+      [nombre, email, hashearPassword(password)]
+    );
+    await cliente.query('COMMIT');
+    console.log(`Administrador creado: ${rows[0].email} (id ${rows[0].id}).`);
+  } catch (error) {
+    await cliente.query('ROLLBACK');
+    throw error;
+  } finally {
+    cliente.release();
+  }
 }
 
 main()
   .catch((error) => { console.error('Error:', error.message); process.exitCode = 1; })
   .finally(() => pool.end());
+

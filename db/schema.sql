@@ -1,11 +1,11 @@
 CREATE TABLE IF NOT EXISTS usuarios (
-  id            SERIAL PRIMARY KEY,
-  nombre        VARCHAR(60)  NOT NULL,
-  email         VARCHAR(254) NOT NULL,
-  password_hash VARCHAR(97)  NOT NULL,
-  creado_en     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+  id SERIAL PRIMARY KEY,
+  nombre VARCHAR(60) NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  rol VARCHAR(15) NOT NULL DEFAULT 'cliente' CHECK (rol IN ('cliente', 'admin')),
+  creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE UNIQUE INDEX IF NOT EXISTS usuarios_email_unico ON usuarios (LOWER(email));
 
 CREATE TABLE IF NOT EXISTS productos (
@@ -22,16 +22,19 @@ CREATE TABLE IF NOT EXISTS productos (
 
 CREATE TABLE IF NOT EXISTS pedidos (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL CHECK (usuario_id > 0),
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE RESTRICT,
   nombre VARCHAR(120) NOT NULL,
   total BIGINT NOT NULL CHECK (total >= 0),
   cantidad INTEGER NOT NULL CHECK (cantidad > 0),
-  creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  entrega VARCHAR(10) NOT NULL DEFAULT 'retiro' CHECK (entrega IN ('retiro', 'envio')),
+  direccion VARCHAR(500),
+  creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT pedidos_entrega_direccion_check CHECK (
+    (entrega = 'retiro' AND direccion IS NULL) OR
+    (entrega = 'envio' AND direccion IS NOT NULL AND LENGTH(TRIM(direccion)) > 0)
+  )
 );
 CREATE INDEX IF NOT EXISTS pedidos_usuario_id_idx ON pedidos (usuario_id);
-
-ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS entrega VARCHAR(10) NOT NULL DEFAULT 'retiro';
-ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS direccion VARCHAR(500);
 
 CREATE TABLE IF NOT EXISTS pedido_detalles (
   id SERIAL PRIMARY KEY,
@@ -44,6 +47,3 @@ CREATE TABLE IF NOT EXISTS pedido_detalles (
 );
 CREATE INDEX IF NOT EXISTS pedido_detalles_pedido_idx ON pedido_detalles (pedido_id);
 CREATE INDEX IF NOT EXISTS pedido_detalles_producto_idx ON pedido_detalles (producto_id);
-ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS rol VARCHAR(15) NOT NULL DEFAULT 'cliente';
-ALTER TABLE usuarios DROP CONSTRAINT IF EXISTS usuarios_rol_check;
-ALTER TABLE usuarios ADD CONSTRAINT usuarios_rol_check CHECK (rol IN ('cliente', 'admin'));

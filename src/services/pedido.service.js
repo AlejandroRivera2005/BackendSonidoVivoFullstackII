@@ -54,7 +54,7 @@ function validarPedido(datos, creacion) {
   if (cambios.entrega === 'envio' && !cambios.direccion) {
     throw new ErrorApp(400, 'El envío requiere direccion.');
   }
-  if (cambios.entrega === 'retiro' && cambios.direccion) {
+  if (creacion && cambios.entrega === 'retiro' && cambios.direccion) {
     throw new ErrorApp(400, 'Retiro no requiere direccion.');
   }
   return cambios;
@@ -89,7 +89,7 @@ async function actualizarPedido(id, datos = {}) {
   const entrega = cambios.entrega ?? actual.entrega;
   const direccion = cambios.direccion === undefined ? actual.direccion : cambios.direccion;
   if (entrega === 'envio' && !direccion) throw new ErrorApp(400, 'El envío requiere direccion.');
-  if (entrega === 'retiro' && direccion) cambios.direccion = null;
+  if (entrega === 'retiro') cambios.direccion = null;
 
   const actualizado = await pedidoRepository.actualizar(id, cambios);
   if (!actualizado) throw new ErrorApp(404, 'Pedido no encontrado.');

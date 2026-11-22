@@ -72,7 +72,12 @@ async function actualizarUsuario(id, datos = {}) {
 }
 
 async function eliminarUsuario(id) {
-  if (!(await usuarioRepository.eliminar(id))) throw new ErrorApp(404, 'Usuario no encontrado.');
+  try {
+    if (!(await usuarioRepository.eliminar(id))) throw new ErrorApp(404, 'Usuario no encontrado.');
+  } catch (err) {
+    if (err.code === '23503') throw new ErrorApp(409, 'No se puede eliminar el usuario porque tiene pedidos asociados.');
+    throw err;
+  }
 }
 
 module.exports = {

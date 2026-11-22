@@ -25,7 +25,6 @@ async function iniciarSesion(datos = {}) {
   if (!usuario || !verificarPassword(datos.password, usuario.passwordHash)) {
     throw new ErrorApp(401, 'Correo o contraseña incorrectos.');
   }
-
   return conToken(usuario.aPublico());
 }
 
