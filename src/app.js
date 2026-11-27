@@ -1,35 +1,58 @@
 const express = require('express');
 const cors = require('cors');
+
 const saludoRoutes = require('./routes/saludo.routes');
 const swaggerRoutes = require('./docs/swagger.routes');
 const authRoutes = require('./routes/auth.routes');
 const usuarioRoutes = require('./routes/usuario.routes');
 const productoRoutes = require('./routes/producto.routes');
 const pedidoRoutes = require('./routes/pedido.routes');
+
 const manejarErrores = require('./middlewares/manejo-errores.middleware');
 
 const app = express();
-const origenesPermitidos = (process.env.CORS_ORIGINS || 'http://32.194.33.233,http://32.194.33.233:80,http://localhost:5173,http://127.0.0.1:5173')
-  .split(',').map((origen) => origen.trim()).filter(Boolean);
+
+const origenesPermitidos = (
+  process.env.CORS_ORIGINS ||
+  'http://32.194.33.233,http://32.194.33.233:80,http://localhost:5173,http://127.0.0.1:5173'
+)
+  .split(',')
+  .map((origen) => origen.trim())
+  .filter(Boolean);
 
 app.use(cors({
   origin(origen, callback) {
-    if (!origen || origenesPermitidos.includes(origen)) return callback(null, true);
+    if (!origen || origenesPermitidos.includes(origen)) {
+      return callback(null, true);
+    }
+
     return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
+
 app.use(express.json());
 
-app.get('/api/health', (req, res) => res.status(200).json({ estado: 'ok' }));
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ estado: 'ok' });
+});
+
 app.use('/api', saludoRoutes);
 app.use('/api', swaggerRoutes);
+
 app.use('/api/auth', authRoutes);
+
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/productos', productoRoutes);
 app.use('/api/pedidos', pedidoRoutes);
 
-app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
+app.use((req, res) => {
+  res.status(404).json({
+    error: 'Ruta no encontrada'
+  });
+});
+
 app.use(manejarErrores);
+
 module.exports = app;
