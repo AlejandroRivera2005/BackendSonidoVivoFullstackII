@@ -12,7 +12,10 @@ const contactoRoutes = require('./routes/contacto.routes');
 const manejarErrores = require('./middlewares/manejo-errores.middleware');
 
 const app = express();
-if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
+
+if (process.env.TRUST_PROXY) {
+  app.set('trust proxy', process.env.TRUST_PROXY);
+}
 
 const origenesPermitidos = (
   process.env.CORS_ORIGINS ||
@@ -34,8 +37,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key']
 }));
 
-app.use('/api/productos', productoRoutes);
-app.use(express.json());
+app.use(express.json({ limit: '3mb' }));
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ estado: 'ok' });
@@ -45,8 +47,8 @@ app.use('/api', saludoRoutes);
 app.use('/api', swaggerRoutes);
 
 app.use('/api/auth', authRoutes);
-
 app.use('/api/usuarios', usuarioRoutes);
+app.use('/api/productos', productoRoutes);
 app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/contacto', contactoRoutes);
 
