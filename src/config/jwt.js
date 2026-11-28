@@ -9,7 +9,8 @@ function leerConfigJwt() {
     );
   }
 
-  const expira = Number(process.env.JWT_EXPIRA_SEGUNDOS) || expiraPorDefecto;
+  const expira = Number(process.env.JWT_EXPIRA_SEGUNDOS ?? expiraPorDefecto);
+  if (!Number.isSafeInteger(expira) || expira < 1 || expira > 86400) throw new Error('JWT_EXPIRA_SEGUNDOS debe ser un entero entre 1 y 86400.');
   return { secreto, expira };
 }
 

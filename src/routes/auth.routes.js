@@ -4,8 +4,10 @@ const router = express.Router();
 const authController = require('../controllers/auth.controller');
 const { autenticar } = require('../middlewares/auth.middleware');
 
-router.post('/registro', authController.registro);
-router.post('/login', authController.login);
+const { limitar } = require('../middlewares/limite.middleware');
+
+router.post('/registro', limitar(10, 15 * 60 * 1000), authController.registro);
+router.post('/login', limitar(20, 15 * 60 * 1000), authController.login);
 
 router.get('/perfil', autenticar, authController.perfil);
 

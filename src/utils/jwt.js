@@ -23,6 +23,17 @@ function leerJson(texto) {
 }
 
 
+function selloSesion(usuario, secreto) {
+  return crypto.createHmac('sha256', secreto).update(JSON.stringify([usuario.id, usuario.passwordHash, usuario.rol])).digest('base64url');
+}
+
+function coincideSesion(payload, usuario) {
+  const { secreto } = leerConfigJwt();
+  const esperado = Buffer.from(selloSesion(usuario, secreto));
+  const recibido = Buffer.from(typeof payload.sid === 'string' ? payload.sid : '');
+  return recibido.length === esperado.length && crypto.timingSafeEqual(recibido, esperado);
+}
+
 function firmarToken(usuario) {
   const { secreto, expira } = leerConfigJwt();
   const ahora = Math.floor(Date.now() / 1000);
@@ -33,6 +44,8 @@ function firmarToken(usuario) {
       sub: String(usuario.id),
       nombre: usuario.nombre,
       email: usuario.email,
+      sid: selloSesion(usuario, secreto),
+      jti: crypto.randomUUID(),
       iat: ahora,
       exp: ahora + expira
     })
@@ -59,7 +72,7 @@ function verificarToken(token) {
   }
 
   const payload = leerJson(payloadB64);
-  if (!payload || typeof payload.exp !== 'number' || !payload.sub) {
+  if (!payload || !Number.isSafeInteger(payload.exp) || !payload.sub) {
     throw new ErrorApp(401, mensajeInvalido);
   }
   if (payload.exp <= Math.floor(Date.now() / 1000)) throw new ErrorApp(401, mensajeExpirado);
@@ -67,4 +80,4 @@ function verificarToken(token) {
   return payload;
 }
 
-module.exports = { firmarToken, verificarToken };
+module.exports = { firmarToken, verificarToken, coincideSesion };

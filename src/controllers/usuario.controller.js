@@ -20,7 +20,7 @@ async function obtener(req, res) {
 }
 
 async function crear(req, res) {
-  res.status(201).json(await usuarioService.crearUsuario(req.body, { administrador: true }));
+  res.status(201).json(await usuarioService.crearUsuario(req.body, { administrador: true, actorId: req.usuario.id }));
 }
 
 async function actualizar(req, res) {

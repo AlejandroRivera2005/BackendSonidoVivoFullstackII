@@ -7,10 +7,12 @@ const authRoutes = require('./routes/auth.routes');
 const usuarioRoutes = require('./routes/usuario.routes');
 const productoRoutes = require('./routes/producto.routes');
 const pedidoRoutes = require('./routes/pedido.routes');
+const contactoRoutes = require('./routes/contacto.routes');
 
 const manejarErrores = require('./middlewares/manejo-errores.middleware');
 
 const app = express();
+if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
 
 const origenesPermitidos = (
   process.env.CORS_ORIGINS ||
@@ -29,7 +31,7 @@ app.use(cors({
     return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key']
 }));
 
 app.use(express.json());
@@ -46,6 +48,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/productos', productoRoutes);
 app.use('/api/pedidos', pedidoRoutes);
+app.use('/api/contacto', contactoRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

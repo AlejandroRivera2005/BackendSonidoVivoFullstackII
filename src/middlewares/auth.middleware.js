@@ -1,5 +1,5 @@
 const ErrorApp = require('../utils/errores');
-const { verificarToken } = require('../utils/jwt');
+const { verificarToken, coincideSesion } = require('../utils/jwt');
 const usuarioRepository = require('../repositories/usuario.repository');
 
 const formatoCabecera = /^Bearer\s+(\S+)$/i;
@@ -15,6 +15,7 @@ async function autenticar(req, res, next) {
 
     const usuario = await usuarioRepository.buscarPorId(id);
     if (!usuario) throw new ErrorApp(401, 'La cuenta ya no existe.');
+    if (!coincideSesion(payload, usuario)) throw new ErrorApp(401, 'La sesión ya no es válida.');
     req.usuario = usuario.aPublico();
     next();
   } catch (error) {

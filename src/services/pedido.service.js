@@ -47,11 +47,11 @@ function validarPedido(datos, creacion) {
     throw new ErrorApp(400, 'entrega debe ser retiro o envio.');
   }
   if (cambios.direccion !== undefined && cambios.direccion !== null &&
-      (typeof cambios.direccion !== 'string' || !cambios.direccion.trim() || cambios.direccion.length > 500)) {
+      (typeof cambios.direccion !== 'string' || !cambios.direccion.trim() || cambios.direccion.includes('\u0000') || cambios.direccion.length > 500)) {
     throw new ErrorApp(400, 'direccion inválida.');
   }
   if (typeof cambios.direccion === 'string') cambios.direccion = cambios.direccion.trim();
-  if (cambios.entrega === 'envio' && !cambios.direccion) {
+  if (creacion && cambios.entrega === 'envio' && !cambios.direccion) {
     throw new ErrorApp(400, 'El envío requiere direccion.');
   }
   if (creacion && cambios.entrega === 'retiro' && cambios.direccion) {
@@ -76,21 +76,14 @@ async function obtenerPedido(id) {
   return pedido.aPublico();
 }
 
-async function crearPedido(datos = {}) {
-  const nuevo = await pedidoRepository.crear(validarPedido(datos, true));
+async function crearPedido(datos = {}, clave) {
+  if (clave !== undefined && !/^[A-Za-z0-9_-]{16,128}$/.test(clave)) throw new ErrorApp(400, 'Idempotency-Key inválida.');
+  const nuevo = await pedidoRepository.crear(validarPedido(datos, true), clave);
   return nuevo.aPublico();
 }
 
 async function actualizarPedido(id, datos = {}) {
-  const actual = await pedidoRepository.buscarPorId(id);
-  if (!actual) throw new ErrorApp(404, 'Pedido no encontrado.');
-
   const cambios = validarPedido(datos, false);
-  const entrega = cambios.entrega ?? actual.entrega;
-  const direccion = cambios.direccion === undefined ? actual.direccion : cambios.direccion;
-  if (entrega === 'envio' && !direccion) throw new ErrorApp(400, 'El envío requiere direccion.');
-  if (entrega === 'retiro') cambios.direccion = null;
-
   const actualizado = await pedidoRepository.actualizar(id, cambios);
   if (!actualizado) throw new ErrorApp(404, 'Pedido no encontrado.');
   return actualizado.aPublico();

@@ -56,7 +56,7 @@ async function main() {
     await cliente.query('BEGIN');
     const { rows } = await cliente.query(
       `INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES ($1, $2, $3, 'admin') RETURNING id, email`,
-      [nombre, email, hashearPassword(password)]
+      [nombre, email, await hashearPassword(password)]
     );
     await cliente.query('COMMIT');
     console.log(`Administrador creado: ${rows[0].email} (id ${rows[0].id}).`);
@@ -71,4 +71,3 @@ async function main() {
 main()
   .catch((error) => { console.error('Error:', error.message); process.exitCode = 1; })
   .finally(() => pool.end());
-

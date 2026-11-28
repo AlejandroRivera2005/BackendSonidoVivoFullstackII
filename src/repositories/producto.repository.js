@@ -34,7 +34,7 @@ async function crear({ nombre, precio, categoria, stock, descripcion, imagen, pr
 }
 
 async function actualizar(id, cambios) {
-  const campos = Object.keys(cambios).filter((campo) => campo in columnasEditables);
+  const campos = Object.keys(cambios).filter((campo) => Object.hasOwn(columnasEditables, campo));
   if (campos.length === 0) return buscarPorId(id);
 
   const asignaciones = campos.map((campo, i) => `${columnasEditables[campo]} = $${i + 1}`);

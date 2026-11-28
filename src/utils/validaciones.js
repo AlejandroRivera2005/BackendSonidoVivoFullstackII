@@ -60,8 +60,8 @@ function validarActualizacion(datos = {}) {
 function validarLogin({ email, password } = {}) {
   return limpiarErrores({
     email: validarEmail(email),
-    password: typeof password !== 'string' || esVacio(password) ? mensajes.passwordObligatoria : ''
+    password: typeof password !== 'string' || esVacio(password) ? mensajes.passwordObligatoria : password.length > 100 ? mensajes.passwordLarga : ''
   });
 }
 
-module.exports = { mensajes, validarRegistro, validarActualizacion, validarLogin };
+module.exports = { mensajes, validarNombre, validarEmail, validarRegistro, validarActualizacion, validarLogin };

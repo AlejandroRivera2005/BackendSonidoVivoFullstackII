@@ -1,4 +1,6 @@
 function manejarErrores(err, req, res, next) {
+  if (res.headersSent) return next(err);
+  if (err.code === '23514' && err.constraint === 'productos_precio_oferta_check') return res.status(400).json({ error: 'El precio anterior debe ser mayor al precio de oferta.' });
   const status = err.status || (err.code === '23503' ? 409 : 500);
 
   if (status >= 500) {

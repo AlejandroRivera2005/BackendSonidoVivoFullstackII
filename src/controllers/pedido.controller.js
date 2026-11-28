@@ -28,7 +28,8 @@ async function mios(req, res) {
 }
 
 async function crear(req, res) {
-  res.status(201).json(await pedidoService.crearPedido({ ...req.body, usuarioId: req.usuario.id }));
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) throw new ErrorApp(400, 'El cuerpo debe ser un objeto JSON.');
+  res.status(201).json(await pedidoService.crearPedido({ ...req.body, usuarioId: req.usuario.id }, req.get('Idempotency-Key')));
 }
 
 async function actualizar(req, res) {

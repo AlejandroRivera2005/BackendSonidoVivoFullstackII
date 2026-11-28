@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { createHash } = require('node:crypto');
 const Pedido = require('../models/pedido.model');
 const ErrorApp = require('../utils/errores');
 
@@ -10,11 +11,6 @@ const columnas = `p.id, p.usuario_id, p.nombre, p.total, p.cantidad, p.entrega, 
     'cantidad', d.cantidad,
     'subtotal', d.subtotal
   ) ORDER BY d.id) FROM pedido_detalles d WHERE d.pedido_id = p.id), '[]'::json) AS items`;
-
-const columnasEditables = {
-  entrega: 'entrega',
-  direccion: 'direccion'
-};
 
 async function listar() {
   const { rows } = await pool.query(`SELECT ${columnas} FROM pedidos p ORDER BY p.id`);
@@ -29,13 +25,14 @@ async function listarPorUsuario(usuarioId) {
   return rows.map(Pedido.desdeFila);
 }
 
-async function buscarPorId(id) {
-  const { rows } = await pool.query(`SELECT ${columnas} FROM pedidos p WHERE p.id = $1`, [id]);
+async function buscarPorId(id, conexion = pool) {
+  const { rows } = await conexion.query(`SELECT ${columnas} FROM pedidos p WHERE p.id = $1`, [id]);
   return rows[0] ? Pedido.desdeFila(rows[0]) : null;
 }
 
-async function crear({ usuarioId, items, entrega, direccion }) {
+async function crear({ usuarioId, items, entrega, direccion }, clave) {
   const cliente = await pool.connect();
+  let descartar = false;
   try {
     await cliente.query('BEGIN');
 
@@ -46,6 +43,18 @@ async function crear({ usuarioId, items, entrega, direccion }) {
         throw new ErrorApp(400, 'Cantidad fuera de rango.');
       }
       cantidades.set(item.productoId, acumulado);
+    }
+
+    if (clave) {
+      const huella = createHash('sha256').update(JSON.stringify([entrega, direccion ?? null, [...cantidades].sort((a, b) => a[0] - b[0])])).digest('hex');
+      const reserva = await cliente.query('INSERT INTO pedido_operaciones (usuario_id, clave, huella) VALUES ($1, $2, $3) ON CONFLICT (usuario_id, clave) DO NOTHING RETURNING clave', [usuarioId, clave, huella]);
+      if (!reserva.rowCount) {
+        const { rows } = await cliente.query('SELECT huella, resultado FROM pedido_operaciones WHERE usuario_id = $1 AND clave = $2', [usuarioId, clave]);
+        if (!rows[0] || rows[0].huella !== huella) throw new ErrorApp(409, 'La clave de operación corresponde a otro pedido.');
+        if (!rows[0].resultado) throw new ErrorApp(409, 'El pedido todavía no está disponible.');
+        await cliente.query('COMMIT');
+        return new Pedido(rows[0].resultado);
+      }
     }
 
     const detalles = [];
@@ -99,28 +108,41 @@ async function crear({ usuarioId, items, entrega, direccion }) {
       );
     }
 
+    const pedido = await buscarPorId(pedidoId, cliente);
+    if (clave) await cliente.query('UPDATE pedido_operaciones SET resultado = $1 WHERE usuario_id = $2 AND clave = $3', [JSON.stringify(pedido.aPublico()), usuarioId, clave]);
     await cliente.query('COMMIT');
-    return buscarPorId(pedidoId);
+    return pedido;
   } catch (err) {
-    await cliente.query('ROLLBACK');
+    try { await cliente.query('ROLLBACK'); } catch { descartar = true; }
     throw err;
   } finally {
-    cliente.release();
+    cliente.release(descartar);
   }
 }
 
 async function actualizar(id, cambios) {
-  const campos = Object.keys(cambios).filter((campo) => campo in columnasEditables);
-  if (campos.length === 0) return buscarPorId(id);
-
-  const asignaciones = campos.map((campo, i) => `${columnasEditables[campo]} = $${i + 1}`);
-  const valores = campos.map((campo) => cambios[campo]);
-  const { rows } = await pool.query(
-    `UPDATE pedidos SET ${asignaciones.join(', ')}
-     WHERE id = $${campos.length + 1} RETURNING id`,
-    [...valores, id]
-  );
-  return rows[0] ? buscarPorId(id) : null;
+  const cliente = await pool.connect();
+  let descartar = false;
+  try {
+    await cliente.query('BEGIN');
+    const { rows } = await cliente.query('SELECT entrega, direccion FROM pedidos WHERE id = $1 FOR UPDATE', [id]);
+    if (!rows[0]) {
+      await cliente.query('COMMIT');
+      return null;
+    }
+    const entrega = cambios.entrega ?? rows[0].entrega;
+    const direccion = entrega === 'retiro' ? null : cambios.direccion === undefined ? rows[0].direccion : cambios.direccion;
+    if (entrega === 'envio' && !direccion) throw new ErrorApp(400, 'El envío requiere direccion.');
+    await cliente.query('UPDATE pedidos SET entrega = $1, direccion = $2 WHERE id = $3', [entrega, direccion, id]);
+    const pedido = await buscarPorId(id, cliente);
+    await cliente.query('COMMIT');
+    return pedido;
+  } catch (error) {
+    try { await cliente.query('ROLLBACK'); } catch { descartar = true; }
+    throw error;
+  } finally {
+    cliente.release(descartar);
+  }
 }
 
 async function eliminar(id) {

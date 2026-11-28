@@ -17,16 +17,17 @@ function validarProducto(datos, creacion) {
     throw new ErrorApp(400, 'El cuerpo debe ser un objeto JSON.');
   }
 
-  const errores = {};
+  const errores = Object.create(null);
   for (const campo of Object.keys(datos)) {
-    if (!(campo in validadores)) errores[campo] = 'Campo no permitido.';
-    else if (validadores[campo](datos[campo])) errores[campo] = 'Valor inválido.';
+    if (!Object.hasOwn(validadores, campo)) errores[campo] = 'Campo no permitido.';
+    else if (validadores[campo](datos[campo]) || (typeof datos[campo] === 'string' && datos[campo].includes('\u0000'))) errores[campo] = 'Valor inválido.';
   }
   if (creacion) {
     for (const campo of camposObligatorios) {
       if (datos[campo] === undefined) errores[campo] = 'Campo obligatorio.';
     }
   }
+  if (datos.precioAnterior != null && Number.isSafeInteger(datos.precio) && datos.precioAnterior <= datos.precio) errores.precioAnterior = 'El precio anterior debe ser mayor al precio de oferta.';
   if (Object.keys(errores).length > 0) throw new ErrorApp(400, 'Datos inválidos.', errores);
 
   return Object.fromEntries(Object.entries(datos).map(([campo, valor]) => [
