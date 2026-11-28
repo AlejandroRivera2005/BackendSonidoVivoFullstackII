@@ -21,6 +21,13 @@ CREATE TABLE IF NOT EXISTS productos (
   creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS producto_imagenes (
+  id UUID PRIMARY KEY,
+  producto_id INTEGER NOT NULL UNIQUE REFERENCES productos(id) ON DELETE CASCADE,
+  mime VARCHAR(20) NOT NULL CHECK (mime IN ('image/jpeg', 'image/png', 'image/webp')),
+  contenido BYTEA NOT NULL CHECK (OCTET_LENGTH(contenido) BETWEEN 1 AND 2097152)
+);
+
 CREATE TABLE IF NOT EXISTS pedidos (
   id SERIAL PRIMARY KEY,
   usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE RESTRICT,

@@ -252,6 +252,9 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "Cuerpo de solicitud superior a 3 MiB."
           }
         },
         "security": [
@@ -269,7 +272,7 @@
             }
           }
         },
-        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403."
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403. Selecciona imagen de galería o imagenArchivo. Al editar, omite ambos para conservar la imagen."
       }
     },
     "/api/productos/{id}": {
@@ -363,6 +366,9 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "Cuerpo de solicitud superior a 3 MiB."
           }
         },
         "security": [
@@ -385,7 +391,7 @@
             }
           }
         },
-        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403."
+        "description": "Requiere Authorization: Bearer <JWT> y rol admin. Un cliente autenticado recibe HTTP 403. Selecciona imagen de galería o imagenArchivo. Al editar, omite ambos para conservar la imagen."
       },
       "delete": {
         "tags": [
@@ -1241,6 +1247,55 @@
           }
         }
       }
+    },
+    "/api/productos/imagenes/{version}": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "[PÚBLICO] Obtener imagen de producto",
+        "description": "Devuelve el archivo de imagen almacenado en PostgreSQL. No requiere JWT.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Imagen",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Imagen no encontrada"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1372,7 +1427,8 @@
             "type": "string"
           },
           "imagen": {
-            "type": "string"
+            "type": "string",
+            "description": "Ruta pública de la imagen, de galería o de /api/productos/imagenes/{version}."
           },
           "precioAnterior": {
             "type": "integer",
@@ -1387,8 +1443,7 @@
           "precio",
           "categoria",
           "stock",
-          "descripcion",
-          "imagen"
+          "descripcion"
         ],
         "properties": {
           "nombre": {
@@ -1409,13 +1464,48 @@
             "type": "string"
           },
           "imagen": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "/img/guitarra.jpg",
+              "/img/bajo.jpg",
+              "/img/bateria.jpg",
+              "/img/teclado.jpg",
+              "/img/parlante.jpg"
+            ],
+            "description": "Imagen existente en la galería del frontend. No combinar con imagenArchivo."
           },
           "precioAnterior": {
             "type": "integer",
             "nullable": true
+          },
+          "imagenArchivo": {
+            "type": "string",
+            "description": "Data URL Base64 de JPG, PNG o WebP, máximo 2 MiB de archivo. No combinar con imagen."
           }
-        }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "imagen"
+            ],
+            "not": {
+              "required": [
+                "imagenArchivo"
+              ]
+            }
+          },
+          {
+            "required": [
+              "imagenArchivo"
+            ],
+            "not": {
+              "required": [
+                "imagen"
+              ]
+            }
+          }
+        ]
       },
       "ProductoActualizar": {
         "type": "object",
@@ -1438,12 +1528,31 @@
             "type": "string"
           },
           "imagen": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "/img/guitarra.jpg",
+              "/img/bajo.jpg",
+              "/img/bateria.jpg",
+              "/img/teclado.jpg",
+              "/img/parlante.jpg"
+            ],
+            "description": "Imagen existente en la galería del frontend. No combinar con imagenArchivo."
           },
           "precioAnterior": {
             "type": "integer",
             "nullable": true
+          },
+          "imagenArchivo": {
+            "type": "string",
+            "description": "Data URL Base64 de JPG, PNG o WebP, máximo 2 MiB de archivo. No combinar con imagen."
           }
+        },
+        "additionalProperties": false,
+        "not": {
+          "required": [
+            "imagen",
+            "imagenArchivo"
+          ]
         }
       },
       "ItemPedido": {

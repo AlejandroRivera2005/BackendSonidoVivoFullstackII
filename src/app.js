@@ -34,6 +34,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key']
 }));
 
+app.use('/api/productos', productoRoutes);
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
@@ -46,7 +47,6 @@ app.use('/api', swaggerRoutes);
 app.use('/api/auth', authRoutes);
 
 app.use('/api/usuarios', usuarioRoutes);
-app.use('/api/productos', productoRoutes);
 app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/contacto', contactoRoutes);
 
