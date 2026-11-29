@@ -34,6 +34,9 @@ function entradaActualizacion(datos) {
   const entrada = seleccionarEntrada(datos, ['nombre', 'email', 'password', 'rol']);
   comprobarRol(entrada);
   if (entrada.password === '') delete entrada.password;
+  if (Object.keys(entrada).length === 0) {
+    throw new ErrorApp(400, 'Indica al menos un campo para actualizar.');
+  }
   return comprobar(entrada, validarActualizacion(entrada));
 }
 

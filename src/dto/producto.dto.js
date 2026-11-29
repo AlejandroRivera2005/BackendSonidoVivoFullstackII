@@ -49,6 +49,9 @@ const validadores = {
 
 function entrada(datos, creacion) {
   validarObjeto(datos);
+  if (!creacion && Object.keys(datos).length === 0) {
+    throw new ErrorApp(400, 'Indica al menos un campo para actualizar.');
+  }
 
   const errores = Object.create(null);
   const tieneGaleria = Object.hasOwn(datos, 'imagen');

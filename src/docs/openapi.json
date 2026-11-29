@@ -1580,7 +1580,8 @@
             "imagen",
             "imagenArchivo"
           ]
-        }
+        },
+        "minProperties": 1
       },
       "ItemPedido": {
         "type": "object",
@@ -1608,7 +1609,8 @@
             "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/ItemPedido"
-            }
+            },
+            "maxItems": 100
           },
           "entrega": {
             "type": "string",
@@ -1750,7 +1752,9 @@
             ]
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Debe incluir al menos un cambio efectivo; una contraseña vacía por sí sola no cuenta."
       },
       "Error": {
         "type": "object",

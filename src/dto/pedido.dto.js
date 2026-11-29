@@ -2,6 +2,7 @@ const ErrorApp = require('../utils/errores');
 const { seleccionarEntrada } = require('./campos.dto');
 
 const idMaximo = 2147483647;
+const maximoItems = 100;
 
 function entradaPedido(datos, creacion, usuarioAutenticadoId) {
   const camposPermitidos = creacion
@@ -30,6 +31,9 @@ function entradaPedido(datos, creacion, usuarioAutenticadoId) {
     const items = tieneItems ? entrada.items : [{ productoId: entrada.productoId, cantidad: entrada.cantidad }];
     if (!Array.isArray(items) || items.length === 0) {
       throw new ErrorApp(400, 'Debe indicar items o productoId y cantidad.');
+    }
+    if (items.length > maximoItems) {
+      throw new ErrorApp(400, 'Un pedido admite hasta 100 líneas de productos.');
     }
     const itemsValidados = items.map((valor) => {
       const item = seleccionarEntrada(valor, ['productoId', 'cantidad']);
