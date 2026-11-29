@@ -131,6 +131,7 @@ async function actualizar(id, cambios) {
       return null;
     }
     const entrega = cambios.entrega ?? rows[0].entrega;
+    if (entrega === 'retiro' && cambios.direccion != null) throw new ErrorApp(400, 'Retiro no requiere direccion.');
     const direccion = entrega === 'retiro' ? null : cambios.direccion === undefined ? rows[0].direccion : cambios.direccion;
     if (entrega === 'envio' && !direccion) throw new ErrorApp(400, 'El envío requiere direccion.');
     await cliente.query('UPDATE pedidos SET entrega = $1, direccion = $2 WHERE id = $3', [entrega, direccion, id]);

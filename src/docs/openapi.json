@@ -1621,7 +1621,8 @@
           "direccion": {
             "type": "string",
             "description": "Obligatoria para envio; no enviar para retiro",
-            "nullable": true
+            "nullable": true,
+            "maxLength": 500
           },
           "usuarioId": {
             "type": "integer",
@@ -1683,10 +1684,13 @@
           },
           "direccion": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Para retiro debe omitirse o ser null; para envío se conserva la dirección existente si no se incluye.",
+            "maxLength": 500
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "minProperties": 1
       },
       "Pedido": {
         "type": "object",

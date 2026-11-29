@@ -9,18 +9,25 @@ function entradaPedido(datos, creacion, usuarioAutenticadoId) {
     : ['entrega', 'direccion'];
   const entrada = seleccionarEntrada(datos, camposPermitidos);
   const cambios = { ...entrada };
+  if (!creacion && Object.keys(cambios).length === 0) {
+    throw new ErrorApp(400, 'Indica al menos un campo para actualizar.');
+  }
   if (creacion) {
     cambios.usuarioId = usuarioAutenticadoId;
     if (!Number.isInteger(usuarioAutenticadoId) || usuarioAutenticadoId < 1 || usuarioAutenticadoId > idMaximo) {
       throw new ErrorApp(401, 'Usuario autenticado inválido.');
     }
-    if (entrada.items !== undefined && (entrada.productoId !== undefined || entrada.cantidad !== undefined)) {
+    const tieneItems = Object.hasOwn(entrada, 'items');
+    const tieneProducto = Object.hasOwn(entrada, 'productoId');
+    const tieneCantidad = Object.hasOwn(entrada, 'cantidad');
+    if (tieneItems && (tieneProducto || tieneCantidad)) {
       throw new ErrorApp(400, 'Utilice items o productoId/cantidad, no ambos.');
     }
 
-    const items = entrada.items ?? (entrada.productoId !== undefined
-      ? [{ productoId: entrada.productoId, cantidad: entrada.cantidad }]
-      : null);
+    if (!tieneItems && (!tieneProducto || !tieneCantidad)) {
+      throw new ErrorApp(400, 'Debe indicar items o productoId y cantidad.');
+    }
+    const items = tieneItems ? entrada.items : [{ productoId: entrada.productoId, cantidad: entrada.cantidad }];
     if (!Array.isArray(items) || items.length === 0) {
       throw new ErrorApp(400, 'Debe indicar items o productoId y cantidad.');
     }
@@ -49,7 +56,7 @@ function entradaPedido(datos, creacion, usuarioAutenticadoId) {
   if (creacion && cambios.entrega === 'envio' && !cambios.direccion) {
     throw new ErrorApp(400, 'El envío requiere direccion.');
   }
-  if (creacion && cambios.entrega === 'retiro' && cambios.direccion) {
+  if (cambios.entrega === 'retiro' && cambios.direccion) {
     throw new ErrorApp(400, 'Retiro no requiere direccion.');
   }
   return cambios;

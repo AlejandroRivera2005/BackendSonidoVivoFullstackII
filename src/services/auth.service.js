@@ -5,6 +5,8 @@ const { verificarPassword } = require('../utils/hash');
 const { firmarToken } = require('../utils/jwt');
 const AuthDTO = require('../dto/auth.dto');
 
+const hashSimulado = `scrypt:${'0'.repeat(32)}:${'0'.repeat(128)}`;
+
 function conToken(usuario) {
   return AuthDTO.salidaSesion(usuario, firmarToken(usuario));
 }
@@ -19,7 +21,8 @@ async function registrar(datos) {
 async function iniciarSesion(entrada) {
   const datos = AuthDTO.entradaLogin(entrada);
   const usuario = await usuarioRepository.buscarPorEmail(datos.email);
-  if (!usuario || !(await verificarPassword(datos.password, usuario.passwordHash))) {
+  const coincide = await verificarPassword(datos.password, usuario?.passwordHash ?? hashSimulado);
+  if (!usuario || !coincide) {
     throw new ErrorApp(401, 'Correo o contraseña incorrectos.');
   }
   return conToken(usuario);

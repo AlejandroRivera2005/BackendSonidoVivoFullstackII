@@ -5,13 +5,14 @@ const usuarioRepository = require('../repositories/usuario.repository');
 const formatoCabecera = /^Bearer\s+(\S+)$/i;
 
 async function autenticar(req, res, next) {
+  res.set('Cache-Control', 'no-store');
   try {
     const coincidencia = formatoCabecera.exec(req.headers.authorization || '');
     if (!coincidencia) throw new ErrorApp(401, 'Falta token JWT.');
 
     const payload = verificarToken(coincidencia[1]);
     const id = Number(payload.sub);
-    if (!Number.isSafeInteger(id) || id <= 0) throw new ErrorApp(401, 'Token inválido.');
+    if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) throw new ErrorApp(401, 'Token inválido.');
 
     const usuario = await usuarioRepository.buscarPorId(id);
     if (!usuario) throw new ErrorApp(401, 'La cuenta ya no existe.');
