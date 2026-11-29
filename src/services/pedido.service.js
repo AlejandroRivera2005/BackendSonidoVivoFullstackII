@@ -12,8 +12,11 @@ async function listarPedidosDeUsuario(usuarioId) {
   return pedidos.map((pedido) => pedido.aPublico());
 }
 
-async function obtenerPedido(id) {
-  const pedido = await pedidoRepository.buscarPorId(id);
+async function obtenerPedido(id, usuario) {
+  if (!usuario) throw new ErrorApp(401, 'Falta usuario autenticado.');
+  const pedido = usuario.rol === 'admin'
+    ? await pedidoRepository.buscarPorId(id)
+    : await pedidoRepository.buscarPorIdDeUsuario(id, usuario.id);
   if (!pedido) throw new ErrorApp(404, 'Pedido no encontrado.');
   return pedido.aPublico();
 }

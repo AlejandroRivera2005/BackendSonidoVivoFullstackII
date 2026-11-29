@@ -42,8 +42,6 @@ function firmarToken(usuario) {
   const payload = aBase64Url(
     JSON.stringify({
       sub: String(usuario.id),
-      nombre: usuario.nombre,
-      email: usuario.email,
       sid: selloSesion(usuario, secreto),
       jti: crypto.randomUUID(),
       iat: ahora,

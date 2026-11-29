@@ -16,11 +16,7 @@ async function listar(req, res) {
 }
 
 async function obtener(req, res) {
-  const pedido = await pedidoService.obtenerPedido(leerId(req));
-  if (req.usuario.rol !== 'admin' && pedido.usuarioId !== req.usuario.id) {
-    throw new ErrorApp(403, 'No puedes consultar este pedido.');
-  }
-  res.status(200).json(pedido);
+  res.status(200).json(await pedidoService.obtenerPedido(leerId(req), req.usuario));
 }
 
 async function mios(req, res) {

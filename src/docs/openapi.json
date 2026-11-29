@@ -650,17 +650,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Permisos insuficientes",
+            "description": "Pedido inexistente o no disponible para el usuario autenticado",
             "content": {
               "application/json": {
                 "schema": {
@@ -680,7 +670,7 @@
             "$ref": "#/components/parameters/id"
           }
         ],
-        "description": "Requiere Authorization: Bearer <JWT> de un usuario autenticado."
+        "description": "Requiere Authorization: Bearer <JWT>. Un cliente solo puede consultar sus propios pedidos; un administrador puede consultar todos. Los pedidos ajenos se responden con HTTP 404."
       },
       "put": {
         "tags": [

@@ -30,6 +30,14 @@ async function buscarPorId(id, conexion = pool) {
   return rows[0] ? Pedido.desdeFila(rows[0]) : null;
 }
 
+async function buscarPorIdDeUsuario(id, usuarioId) {
+  const { rows } = await pool.query(
+    `SELECT ${columnas} FROM pedidos p WHERE p.id = $1 AND p.usuario_id = $2`,
+    [id, usuarioId]
+  );
+  return rows[0] ? Pedido.desdeFila(rows[0]) : null;
+}
+
 async function crear({ usuarioId, items, entrega, direccion }, clave) {
   const cliente = await pool.connect();
   let descartar = false;
@@ -151,4 +159,4 @@ async function eliminar(id) {
   return rowCount > 0;
 }
 
-module.exports = { listar, listarPorUsuario, buscarPorId, crear, actualizar, eliminar };
+module.exports = { listar, listarPorUsuario, buscarPorId, buscarPorIdDeUsuario, crear, actualizar, eliminar };
