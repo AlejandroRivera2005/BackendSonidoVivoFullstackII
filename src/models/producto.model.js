@@ -1,3 +1,5 @@
+const ProductoDTO = require('../dto/producto.dto');
+
 class Producto {
   constructor({ id, nombre, precio, categoria, stock, descripcion, imagen, precioAnterior }) {
     this.id = id;
@@ -24,16 +26,7 @@ class Producto {
   }
 
   aPublico() {
-    return {
-      id: this.id,
-      nombre: this.nombre,
-      precio: this.precio,
-      categoria: this.categoria,
-      stock: this.stock,
-      descripcion: this.descripcion,
-      imagen: this.imagen,
-      precioAnterior: this.precioAnterior
-    };
+    return ProductoDTO.salida(this);
   }
 }
 

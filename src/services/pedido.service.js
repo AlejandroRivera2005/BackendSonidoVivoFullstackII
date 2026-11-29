@@ -1,64 +1,6 @@
 const pedidoRepository = require('../repositories/pedido.repository');
 const ErrorApp = require('../utils/errores');
-
-const idMaximo = 2147483647;
-
-function validarPedido(datos, creacion) {
-  if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
-    throw new ErrorApp(400, 'El cuerpo debe ser un objeto JSON.');
-  }
-
-  const camposPermitidos = creacion
-    ? ['usuarioId', 'items', 'productoId', 'cantidad', 'entrega', 'direccion']
-    : ['entrega', 'direccion'];
-  for (const campo of Object.keys(datos)) {
-    if (!camposPermitidos.includes(campo)) throw new ErrorApp(400, `Campo no permitido: ${campo}.`);
-  }
-
-  const cambios = { ...datos };
-  if (creacion) {
-    if (!Number.isInteger(datos.usuarioId) || datos.usuarioId < 1 || datos.usuarioId > idMaximo) {
-      throw new ErrorApp(400, 'usuarioId debe ser un entero positivo.');
-    }
-    if (datos.items !== undefined && (datos.productoId !== undefined || datos.cantidad !== undefined)) {
-      throw new ErrorApp(400, 'Utilice items o productoId/cantidad, no ambos.');
-    }
-
-    const items = datos.items ?? (datos.productoId !== undefined
-      ? [{ productoId: datos.productoId, cantidad: datos.cantidad }]
-      : null);
-    if (!Array.isArray(items) || items.length === 0) {
-      throw new ErrorApp(400, 'Debe indicar items o productoId y cantidad.');
-    }
-    for (const item of items) {
-      if (!item || typeof item !== 'object' || Array.isArray(item) ||
-          !Number.isInteger(item.productoId) || item.productoId < 1 || item.productoId > idMaximo ||
-          !Number.isInteger(item.cantidad) || item.cantidad < 1 || item.cantidad > idMaximo) {
-        throw new ErrorApp(400, 'Cada item requiere productoId y cantidad enteros positivos.');
-      }
-    }
-    cambios.items = items;
-    delete cambios.productoId;
-    delete cambios.cantidad;
-    if (cambios.entrega === undefined) cambios.entrega = 'retiro';
-  }
-
-  if (cambios.entrega !== undefined && !['retiro', 'envio'].includes(cambios.entrega)) {
-    throw new ErrorApp(400, 'entrega debe ser retiro o envio.');
-  }
-  if (cambios.direccion !== undefined && cambios.direccion !== null &&
-      (typeof cambios.direccion !== 'string' || !cambios.direccion.trim() || cambios.direccion.includes('\u0000') || cambios.direccion.length > 500)) {
-    throw new ErrorApp(400, 'direccion inválida.');
-  }
-  if (typeof cambios.direccion === 'string') cambios.direccion = cambios.direccion.trim();
-  if (creacion && cambios.entrega === 'envio' && !cambios.direccion) {
-    throw new ErrorApp(400, 'El envío requiere direccion.');
-  }
-  if (creacion && cambios.entrega === 'retiro' && cambios.direccion) {
-    throw new ErrorApp(400, 'Retiro no requiere direccion.');
-  }
-  return cambios;
-}
+const PedidoDTO = require('../dto/pedido.dto');
 
 async function listarPedidos() {
   const pedidos = await pedidoRepository.listar();
@@ -76,14 +18,14 @@ async function obtenerPedido(id) {
   return pedido.aPublico();
 }
 
-async function crearPedido(datos = {}, clave) {
+async function crearPedido(datos, clave, usuarioAutenticadoId) {
   if (clave !== undefined && !/^[A-Za-z0-9_-]{16,128}$/.test(clave)) throw new ErrorApp(400, 'Idempotency-Key inválida.');
-  const nuevo = await pedidoRepository.crear(validarPedido(datos, true), clave);
+  const nuevo = await pedidoRepository.crear(PedidoDTO.entradaCreacion(datos, usuarioAutenticadoId), clave);
   return nuevo.aPublico();
 }
 
-async function actualizarPedido(id, datos = {}) {
-  const cambios = validarPedido(datos, false);
+async function actualizarPedido(id, datos) {
+  const cambios = PedidoDTO.entradaActualizacion(datos);
   const actualizado = await pedidoRepository.actualizar(id, cambios);
   if (!actualizado) throw new ErrorApp(404, 'Pedido no encontrado.');
   return actualizado.aPublico();

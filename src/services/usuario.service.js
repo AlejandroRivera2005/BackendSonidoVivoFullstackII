@@ -1,14 +1,10 @@
 const usuarioRepository = require('../repositories/usuario.repository');
 const ErrorApp = require('../utils/errores');
 const { hashearPassword } = require('../utils/hash');
-const { validarRegistro, validarActualizacion } = require('../utils/validaciones');
+const UsuarioDTO = require('../dto/usuario.dto');
 
 const mensajeDuplicado = 'Ya existe un usuario registrado con este correo.';
 const codigoDuplicado = '23505'; 
-
-function validarObjeto(datos) {
-  if (!datos || typeof datos !== 'object' || Array.isArray(datos)) throw new ErrorApp(400, 'El cuerpo debe ser un objeto JSON.');
-}
 
 function errorDuplicado() {
   return new ErrorApp(409, mensajeDuplicado, { email: mensajeDuplicado });
@@ -25,23 +21,20 @@ async function obtenerUsuario(id) {
   return usuario.aPublico();
 }
 
-async function crearUsuario(datos = {}, opciones = {}) {
-  validarObjeto(datos);
+async function crearUsuario(entrada, opciones = {}) {
   const esAdmin = opciones.administrador === true;
+  const datos = esAdmin ? UsuarioDTO.entradaCreacion(entrada) : UsuarioDTO.entradaRegistro(entrada);
   const rol = esAdmin ? (datos.rol ?? 'cliente') : 'cliente';
-  if (!['cliente', 'admin'].includes(rol)) throw new ErrorApp(400, 'Rol inválido.', { rol: 'Selecciona cliente o admin.' });
-  const errores = validarRegistro(datos);
-  if (rol === 'admin' && typeof datos.password === 'string' && datos.password.length < 12) errores.password = 'La contraseña de administrador debe tener al menos 12 caracteres.';
-  if (Object.keys(errores).length > 0) {
-    throw new ErrorApp(400, 'Datos inválidos.', errores);
+  if (rol === 'admin' && datos.password.length < 12) {
+    throw new ErrorApp(400, 'Datos inválidos.', { password: 'La contraseña de administrador debe tener al menos 12 caracteres.' });
   }
 
-  const email = datos.email.trim().toLowerCase();
+  const email = datos.email;
   if (await usuarioRepository.buscarPorEmail(email)) throw errorDuplicado();
 
   try {
     const nuevo = await usuarioRepository.crear({
-      nombre: datos.nombre.trim(),
+      nombre: datos.nombre,
       email,
       passwordHash: await hashearPassword(datos.password),
       rol
@@ -54,27 +47,17 @@ async function crearUsuario(datos = {}, opciones = {}) {
   }
 }
 
-async function actualizarUsuario(id, datos = {}, actorId = null) {
-  validarObjeto(datos);
-  if (datos.rol !== undefined && !['cliente', 'admin'].includes(datos.rol)) {
-    throw new ErrorApp(400, 'Rol inválido.', { rol: 'Selecciona cliente o admin.' });
-  }
-  const datosValidacion = { ...datos };
-  if (datosValidacion.password === '') delete datosValidacion.password;
-  const errores = validarActualizacion(datosValidacion);
-  if (Object.keys(errores).length > 0) {
-    throw new ErrorApp(400, 'Datos inválidos.', errores);
-  }
-
+async function actualizarUsuario(id, entrada, actorId = null) {
+  const datos = UsuarioDTO.entradaActualizacion(entrada);
   const cambios = {};
-  if (datos.nombre !== undefined) cambios.nombre = datos.nombre.trim();
+  if (datos.nombre !== undefined) cambios.nombre = datos.nombre;
   if (datos.email !== undefined) {
-    const email = datos.email.trim().toLowerCase();
+    const email = datos.email;
     const existente = await usuarioRepository.buscarPorEmail(email);
     if (existente && existente.id !== id) throw errorDuplicado();
     cambios.email = email;
   }
-  if (datos.password !== undefined && datos.password !== '') cambios.passwordHash = await hashearPassword(datos.password);
+  if (datos.password !== undefined) cambios.passwordHash = await hashearPassword(datos.password);
   if (datos.rol !== undefined) cambios.rol = datos.rol;
 
   try {

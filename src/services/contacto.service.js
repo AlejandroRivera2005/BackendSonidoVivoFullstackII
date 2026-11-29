@@ -1,13 +1,15 @@
 const repositorio = require('../repositories/contacto.repository');
-const ErrorApp = require('../utils/errores');
-const { validarNombre, validarEmail } = require('../utils/validaciones');
+const ContactoDTO = require('../dto/contacto.dto');
 
-async function crear(datos) {
-  if (!datos || typeof datos !== 'object' || Array.isArray(datos)) throw new ErrorApp(400, 'El cuerpo debe ser un objeto JSON.');
-  const errores = Object.fromEntries(Object.entries({ nombre: validarNombre(datos.nombre), email: validarEmail(datos.email) }).filter(([, mensaje]) => mensaje));
-  if (typeof datos.mensaje !== 'string' || !datos.mensaje.trim() || datos.mensaje.length > 2000 || datos.mensaje.includes('\u0000')) errores.mensaje = 'El mensaje debe tener entre 1 y 2000 caracteres válidos.';
-  if (Object.keys(errores).length) throw new ErrorApp(400, 'Datos inválidos.', errores);
-  return repositorio.crear({ nombre: datos.nombre.trim(), email: datos.email.trim().toLowerCase(), mensaje: datos.mensaje.trim() });
+async function crear(entrada) {
+  const datos = ContactoDTO.entradaCreacion(entrada);
+  const contacto = await repositorio.crear(datos);
+  return ContactoDTO.salidaCreacion(contacto);
 }
 
-module.exports = { crear, listar: repositorio.listar };
+async function listar() {
+  const contactos = await repositorio.listar();
+  return contactos.map(ContactoDTO.salida);
+}
+
+module.exports = { crear, listar };

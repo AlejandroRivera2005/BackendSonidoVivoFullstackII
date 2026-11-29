@@ -1,3 +1,5 @@
+const UsuarioDTO = require('../dto/usuario.dto');
+
 class Usuario {
   constructor({ id, nombre, email, passwordHash, rol }) {
     this.id = id;
@@ -18,7 +20,11 @@ class Usuario {
   }
 
   aPublico() {
-    return { id: this.id, nombre: this.nombre, email: this.email, rol: this.rol };
+    return UsuarioDTO.salida(this);
+  }
+
+  toJSON() {
+    return this.aPublico();
   }
 }
 

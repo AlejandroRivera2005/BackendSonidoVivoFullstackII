@@ -1,3 +1,5 @@
+const PedidoDTO = require('../dto/pedido.dto');
+
 class Pedido {
   constructor({ id, usuarioId, nombre, total, cantidad, entrega, direccion, items }) {
     this.id = id;
@@ -28,16 +30,7 @@ class Pedido {
   }
 
   aPublico() {
-    return {
-      id: this.id,
-      usuarioId: this.usuarioId,
-      nombre: this.nombre,
-      total: this.total,
-      cantidad: this.cantidad,
-      entrega: this.entrega,
-      direccion: this.direccion,
-      items: this.items
-    };
+    return PedidoDTO.salida(this);
   }
 }
 

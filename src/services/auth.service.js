@@ -3,11 +3,10 @@ const usuarioService = require('./usuario.service');
 const ErrorApp = require('../utils/errores');
 const { verificarPassword } = require('../utils/hash');
 const { firmarToken } = require('../utils/jwt');
-const { validarLogin } = require('../utils/validaciones');
+const AuthDTO = require('../dto/auth.dto');
 
 function conToken(usuario) {
-  const { token, expiraEn } = firmarToken(usuario);
-  return { usuario: usuario.aPublico(), token, tipo: 'Bearer', expiraEn };
+  return AuthDTO.salidaSesion(usuario, firmarToken(usuario));
 }
 
 async function registrar(datos) {
@@ -17,13 +16,8 @@ async function registrar(datos) {
   return conToken(usuario);
 }
 
-async function iniciarSesion(datos = {}) {
-  if (!datos || typeof datos !== 'object' || Array.isArray(datos)) throw new ErrorApp(400, 'El cuerpo debe ser un objeto JSON.');
-  const errores = validarLogin(datos);
-  if (Object.keys(errores).length > 0) {
-    throw new ErrorApp(400, 'Datos inválidos.', errores);
-  }
-
+async function iniciarSesion(entrada) {
+  const datos = AuthDTO.entradaLogin(entrada);
   const usuario = await usuarioRepository.buscarPorEmail(datos.email);
   if (!usuario || !(await verificarPassword(datos.password, usuario.passwordHash))) {
     throw new ErrorApp(401, 'Correo o contraseña incorrectos.');

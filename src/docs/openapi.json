@@ -929,7 +929,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Registro"
+                "$ref": "#/components/schemas/UsuarioCrearAdmin"
               }
             }
           }
@@ -1208,14 +1208,22 @@
                     "type": "string",
                     "maxLength": 2000
                   }
-                }
+                },
+                "additionalProperties": false
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Mensaje registrado"
+            "description": "Mensaje registrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactoCreado"
+                }
+              }
+            }
           },
           "400": {
             "description": "Datos inválidos"
@@ -1237,7 +1245,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Mensajes registrados"
+            "description": "Mensajes registrados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contacto"
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "JWT inválido o ausente"
@@ -1340,7 +1358,8 @@
               "admin"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Registro": {
         "type": "object",
@@ -1362,9 +1381,11 @@
             "type": "string",
             "minLength": 6,
             "maxLength": 100,
-            "format": "password"
+            "format": "password",
+            "writeOnly": true
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Login": {
         "type": "object",
@@ -1379,9 +1400,11 @@
           },
           "password": {
             "type": "string",
-            "format": "password"
+            "format": "password",
+            "writeOnly": true
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Sesion": {
         "type": "object",
@@ -1400,10 +1423,11 @@
             "example": "Bearer"
           },
           "expiraEn": {
-            "type": "string",
-            "description": "Duración configurada del JWT"
+            "type": "integer",
+            "description": "Duración configurada del JWT en segundos."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Producto": {
         "type": "object",
@@ -1434,7 +1458,8 @@
             "type": "integer",
             "nullable": true
           }
-        }
+        },
+        "additionalProperties": false
       },
       "ProductoCrear": {
         "type": "object",
@@ -1480,7 +1505,8 @@
           },
           "imagenArchivo": {
             "type": "string",
-            "description": "Data URL Base64 de JPG, PNG o WebP, máximo 2 MiB de archivo. No combinar con imagen."
+            "description": "Data URL Base64 de JPG, PNG o WebP, máximo 2 MiB de archivo. No combinar con imagen.",
+            "writeOnly": true
           }
         },
         "additionalProperties": false,
@@ -1544,7 +1570,8 @@
           },
           "imagenArchivo": {
             "type": "string",
-            "description": "Data URL Base64 de JPG, PNG o WebP, máximo 2 MiB de archivo. No combinar con imagen."
+            "description": "Data URL Base64 de JPG, PNG o WebP, máximo 2 MiB de archivo. No combinar con imagen.",
+            "writeOnly": true
           }
         },
         "additionalProperties": false,
@@ -1570,13 +1597,11 @@
             "type": "integer",
             "minimum": 1
           }
-        }
+        },
+        "additionalProperties": false
       },
       "PedidoCrear": {
         "type": "object",
-        "required": [
-          "items"
-        ],
         "properties": {
           "items": {
             "type": "array",
@@ -1595,9 +1620,56 @@
           },
           "direccion": {
             "type": "string",
-            "description": "Obligatoria para envio; no enviar para retiro"
+            "description": "Obligatoria para envio; no enviar para retiro",
+            "nullable": true
+          },
+          "usuarioId": {
+            "type": "integer",
+            "deprecated": true,
+            "description": "Campo legado ignorado. La identidad se obtiene exclusivamente del JWT."
+          },
+          "productoId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1
           }
-        }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "items"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "productoId"
+                  ]
+                },
+                {
+                  "required": [
+                    "cantidad"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "productoId",
+              "cantidad"
+            ],
+            "not": {
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ]
       },
       "PedidoActualizar": {
         "type": "object",
@@ -1613,7 +1685,8 @@
             "type": "string",
             "nullable": true
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Pedido": {
         "type": "object",
@@ -1643,11 +1716,11 @@
           "items": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": true
+              "$ref": "#/components/schemas/DetallePedido"
             }
           }
-        }
+        },
+        "additionalProperties": false
       },
       "UsuarioActualizar": {
         "type": "object",
@@ -1661,9 +1734,19 @@
           },
           "password": {
             "type": "string",
-            "format": "password"
+            "format": "password",
+            "writeOnly": true,
+            "description": "Omitir o enviar una cadena vacía para conservar la contraseña. Para cambiar la contraseña de un administrador o promover un cliente, indicar una nueva contraseña de al menos 12 caracteres."
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "cliente",
+              "admin"
+            ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Error": {
         "type": "object",
@@ -1674,6 +1757,94 @@
           "detalles": {
             "type": "object",
             "additionalProperties": true
+          }
+        }
+      },
+      "UsuarioCrearAdmin": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 100,
+            "format": "password",
+            "writeOnly": true
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "cliente",
+              "admin"
+            ],
+            "default": "cliente",
+            "description": "Si el rol es admin, la contraseña debe tener al menos 12 caracteres."
+          }
+        },
+        "additionalProperties": false
+      },
+      "DetallePedido": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productoId": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "precioUnitario": {
+            "type": "number"
+          },
+          "cantidad": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number"
+          }
+        }
+      },
+      "ContactoCreado": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        }
+      },
+      "Contacto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "creado_en": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }
